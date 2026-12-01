@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+.maestro-output/
+/ios/
+/android/
+/dist/
+.env*
+!.env.example
+.DS_Store
+*.tsbuildinfo

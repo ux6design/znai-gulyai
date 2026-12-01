@@ -1,0 +1,75 @@
+name: Nightly builds
+
+on:
+  # Включим после запуска проекта: среда и суббота, 04:00 UTC+3.
+  # schedule:
+  #   - cron: "0 1 * * 3,6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-builds
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, android]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Configure TestFlight destination
+        if: matrix.platform == 'ios'
+        env:
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+        run: |
+          if [[ ! "$ASC_APP_ID" =~ ^[0-9]+$ ]]; then
+            echo '::error::Set ASC_APP_ID to the numeric Apple ID of the app in App Store Connect.'
+            exit 1
+          fi
+          jq --arg id "$ASC_APP_ID" '.submit.nightly.ios.ascAppId = $id' eas.json > eas.tmp.json
+          mv eas.tmp.json eas.json
+      - name: Build signed nightly
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          if [[ -z "$EXPO_TOKEN" ]]; then
+            echo '::error::Set the EXPO_TOKEN repository secret before running this workflow.'
+            exit 1
+          fi
+          flags=()
+          if [[ "$PLATFORM" == ios ]]; then
+            flags+=(--auto-submit)
+          fi
+          cli=$(jq -er '.cli.version' eas.json)
+          npx --yes "eas-cli@$cli" build --platform "$PLATFORM" --profile nightly \
+            --non-interactive --wait --json "${flags[@]}" > "$RUNNER_TEMP/nightly-build.json"
+      - name: Download Android APK
+        if: matrix.platform == 'android'
+        run: |
+          url=$(jq -er '.[0] | select(.status == "FINISHED") | .artifacts.buildUrl | select(startswith("https://"))' "$RUNNER_TEMP/nightly-build.json")
+          apk="$RUNNER_TEMP/znai-gulyai-nightly.apk"
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' "$url" --output "$apk"
+          unzip -tq "$apk"
+      - name: Attach Android nightly
+        if: matrix.platform == 'android'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: znai-gulyai-android-nightly
+          path: ${{ runner.temp }}/znai-gulyai-nightly.apk
+          if-no-files-found: error
+          retention-days: 7

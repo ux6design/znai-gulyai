@@ -1,0 +1,17 @@
+{
+  "cli": {
+    "version": "27.11.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "nightly": {
+      "environment": "preview",
+      "autoIncrement": true,
+      "ios": { "distribution": "store" },
+      "android": { "distribution": "internal", "buildType": "apk" }
+    }
+  },
+  "submit": {
+    "nightly": { "ios": {} }
+  }
+}

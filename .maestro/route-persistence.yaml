@@ -1,0 +1,13 @@
+appId: com.ux6design.znaigulyai
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Знай-гуляй"
+- tapOn: "Открыть сохранённый маршрут"
+- assertVisible: "Маршрут не сохранён"
+- tapOn: "Сохранить пилотный маршрут"
+- assertVisible: "Маршрут сохранён"
+- stopApp
+- launchApp
+- tapOn: "Открыть сохранённый маршрут"
+- assertVisible: "Пилотный маршрут · версия 1"
