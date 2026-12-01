@@ -27,7 +27,7 @@ jobs:
 
   ios-e2e:
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       EXPO_NO_TELEMETRY: "1"
     steps:
