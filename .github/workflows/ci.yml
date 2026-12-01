@@ -59,7 +59,10 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
       - name: Build and install unsigned simulator app
-        run: npm run e2e:build -- --device "$SIMULATOR_UDID"
+        run: |
+          # Expo CLI writes its devicectl cache before creating this directory.
+          mkdir -p "$HOME/.expo"
+          npm run e2e:build -- --device "$SIMULATOR_UDID"
       - run: npm run e2e
       - name: Capture failure screenshot
         if: ${{ failure() && env.SIMULATOR_UDID != '' }}
