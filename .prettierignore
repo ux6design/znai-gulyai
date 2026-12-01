@@ -1,0 +1,6 @@
+.expo/
+.maestro-output/
+ios/
+android/
+dist/
+package-lock.json

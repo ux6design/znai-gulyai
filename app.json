@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Знай-гуляй",
+    "slug": "znai-gulyai",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "ios": { "bundleIdentifier": "com.ux6design.znaigulyai" },
+    "android": { "package": "com.ux6design.znaigulyai" }
+  }
+}
