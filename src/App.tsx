@@ -1,9 +1,10 @@
 import { SQLiteProvider, useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
-import { Button, StyleSheet, Text } from "react-native";
+import { Button, Platform, StyleSheet, Text } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import pilot from "./pilot-route.json";
+import { RouteDetailsPreview } from "./route-details/RouteDetailsPreview";
 import { parseRouteSnapshot } from "./route-snapshot";
 import { loadRoute, migrate, saveRoute } from "./route-storage";
 
@@ -57,10 +58,12 @@ function PilotRoute() {
 
 export default function App() {
   const [storageFailed, setStorageFailed] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const canPreview = __DEV__ && Platform.OS === "ios";
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.screen}>
+      <SafeAreaView style={[styles.screen, previewOpen && styles.hidden]}>
         {storageFailed ? (
           <Text>Не удалось открыть хранилище маршрутов</Text>
         ) : (
@@ -72,12 +75,22 @@ export default function App() {
             <PilotRoute />
           </SQLiteProvider>
         )}
+        {canPreview && (
+          <Button
+            title="Предпросмотр карточки маршрута"
+            onPress={() => setPreviewOpen(true)}
+          />
+        )}
       </SafeAreaView>
+      {canPreview && previewOpen && (
+        <RouteDetailsPreview onClose={() => setPreviewOpen(false)} />
+      )}
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
+  hidden: { display: "none" },
   title: { fontSize: 28, fontWeight: "700" },
 });
