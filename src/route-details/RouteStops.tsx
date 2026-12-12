@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 
+import { keepShortWordsTogether } from "../ui/nonbreakingWords";
 import { colors, shadows, typography } from "../ui/theme";
 import type { RouteStop } from "./routeDetails";
 import { detailStyles } from "./routeDetailsStyles";
@@ -64,7 +65,11 @@ export function RouteStops({ stops }: { stops: readonly RouteStop[] }) {
           return (
             <View
               key={stop?.id ?? "hidden-stops"}
-              style={[styles.row, hasNext && styles.rowSpacing]}
+              style={[
+                styles.row,
+                hasNext &&
+                  (expanded ? styles.rowSpacing : styles.summarySpacing),
+              ]}
             >
               <View style={[styles.markerColumn, { marginTop: markerTop }]}>
                 {showLine && <View style={styles.line} />}
@@ -73,7 +78,7 @@ export function RouteStops({ stops }: { stops: readonly RouteStop[] }) {
                     style={[
                       styles.marker,
                       expanded && endpointStyle,
-                      stop.status === "warning" && styles.warning,
+                      expanded && stop.status === "warning" && styles.warning,
                     ]}
                   />
                 )}
@@ -82,7 +87,7 @@ export function RouteStops({ stops }: { stops: readonly RouteStop[] }) {
                 <Text
                   style={[typography.body, !expanded && detailStyles.muted]}
                 >
-                  {stop?.title ?? "..."}
+                  {keepShortWordsTogether(stop?.title ?? "...")}
                 </Text>
                 {!!stop?.comment && (
                   <Text
@@ -92,7 +97,7 @@ export function RouteStops({ stops }: { stops: readonly RouteStop[] }) {
                       styles.comment,
                     ]}
                   >
-                    {stop.comment}
+                    {keepShortWordsTogether(stop.comment)}
                   </Text>
                 )}
               </View>
@@ -117,6 +122,7 @@ const styles = StyleSheet.create({
   rotateChevron: { transform: [{ rotate: "-90deg" }] },
   row: { flexDirection: "row", alignItems: "stretch", gap: 8 },
   rowSpacing: { marginBottom: 12 },
+  summarySpacing: { marginBottom: 4 },
   comment: { marginTop: -1 },
   textColumn: { flex: 1 },
   markerColumn: { width: markerDiameter, alignItems: "center" },
@@ -124,7 +130,7 @@ const styles = StyleSheet.create({
     width: markerDiameter,
     height: markerDiameter,
     borderRadius: markerDiameter / 2,
-    backgroundColor: "#11111166",
+    backgroundColor: colors.black40,
   },
   endpoint: { backgroundColor: colors.accent },
   intermediate: { backgroundColor: colors.border },

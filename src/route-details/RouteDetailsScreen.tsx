@@ -16,11 +16,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GlassIconButton } from "../ui/GlassIconButton";
+import { keepShortWordsTogether } from "../ui/nonbreakingWords";
 import { colors, shadows, typography } from "../ui/theme";
 import type { RouteDetails } from "./routeDetails";
 import { detailStyles, routeDetailsBackground } from "./routeDetailsStyles";
 import { getRouteHeroHeight, RouteHero } from "./RouteHero";
 import { RouteStops } from "./RouteStops";
+import { RouteTags } from "./RouteTags";
 
 export function RouteDetailsScreen({
   route,
@@ -104,33 +106,37 @@ export function RouteDetailsScreen({
         <RouteHero photos={route.photos} width={heroWidth} />
         <View style={styles.card}>
           <Text accessibilityRole="header" style={typography.heading}>
-            {route.title}
+            {keepShortWordsTogether(route.title)}
           </Text>
           <View style={styles.facts}>
-            <Text style={typography.body}>{route.locationCountLabel}</Text>
-            <Text style={typography.body}>{route.duration}</Text>
-            <Text style={typography.body}>{route.distance}</Text>
+            <Text style={typography.body}>
+              {keepShortWordsTogether(route.locationCountLabel)}
+            </Text>
+            <Text style={typography.body}>
+              {keepShortWordsTogether(route.duration)}
+            </Text>
+            <Text style={typography.body}>
+              {keepShortWordsTogether(route.distance)}
+            </Text>
           </View>
-          <View style={styles.tags}>
-            {route.tags.map((tag) => (
-              <View key={tag} style={styles.tag}>
-                <Text style={typography.small}>{tag}</Text>
-              </View>
-            ))}
-          </View>
+          <RouteTags tags={route.tags} />
           <View style={[styles.xp, shadows.surface]}>
             <Image source={require("./assets/xp.png")} style={styles.xpIcon} />
             <Text style={[typography.body, styles.fill]}>
-              За прохождение маршрута можно заработать {route.xp} XP
+              {keepShortWordsTogether(
+                `За прохождение маршрута можно заработать ${route.xp} XP`,
+              )}
             </Text>
           </View>
-          <Text style={typography.body}>{route.description.join("\n\n")}</Text>
+          <Text style={typography.body}>
+            {keepShortWordsTogether(route.description.join("\n\n"))}
+          </Text>
           <View style={[detailStyles.block, shadows.surface]}>
             <Text accessibilityRole="header" style={typography.heading}>
               Ближайшее метро
             </Text>
             <Text style={[typography.body, detailStyles.muted]}>
-              {route.metro.join("\n")}
+              {keepShortWordsTogether(route.metro.join("\n"))}
             </Text>
           </View>
           <RouteStops stops={route.stops} />
@@ -172,10 +178,10 @@ export function RouteDetailsScreen({
         <GlassIconButton size={44} label="Поделиться" onPress={shareRoute}>
           <SymbolView
             name="square.and.arrow.up"
-            weight="regular"
+            weight="medium"
             resizeMode="scaleAspectFit"
             tintColor={colors.text}
-            style={styles.shareSymbol}
+            style={styles.shareIcon}
             fallback={
               <Image
                 source={require("./assets/share.png")}
@@ -243,14 +249,6 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   facts: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 4 },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 4 },
-  tag: {
-    maxWidth: "100%",
-    backgroundColor: colors.highlight,
-    borderRadius: 40,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
   xp: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -276,7 +274,6 @@ const styles = StyleSheet.create({
   backIcon: { width: 27, height: 27 },
   shareIcon: { width: 25.5, height: 25.5 },
   backSymbol: { width: 27, height: 22.5 },
-  shareSymbol: { width: 25.5, height: 23 },
   actions: {
     position: "absolute",
     flexDirection: "row",

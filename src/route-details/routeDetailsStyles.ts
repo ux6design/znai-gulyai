@@ -12,5 +12,5 @@ export const detailStyles = StyleSheet.create({
     paddingVertical: 16,
     gap: 12,
   },
-  muted: { opacity: 0.6 },
+  muted: { color: colors.black60 },
 });

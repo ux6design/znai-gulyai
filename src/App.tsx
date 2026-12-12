@@ -4,8 +4,7 @@ import { Button, Platform, StyleSheet, Text } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import pilot from "./pilot-route.json";
-import { demoRouteDetails } from "./route-details/demoRouteDetails";
-import { RouteDetailsScreen } from "./route-details/RouteDetailsScreen";
+import { RouteDetailsPreview } from "./route-details/RouteDetailsPreview";
 import { parseRouteSnapshot } from "./route-snapshot";
 import { loadRoute, migrate, saveRoute } from "./route-storage";
 
@@ -84,10 +83,7 @@ export default function App() {
         )}
       </SafeAreaView>
       {canPreview && previewOpen && (
-        <RouteDetailsScreen
-          route={demoRouteDetails}
-          onBack={() => setPreviewOpen(false)}
-        />
+        <RouteDetailsPreview onClose={() => setPreviewOpen(false)} />
       )}
     </SafeAreaProvider>
   );

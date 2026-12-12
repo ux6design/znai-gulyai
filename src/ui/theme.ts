@@ -2,6 +2,8 @@ import { StyleSheet } from "react-native";
 
 export const colors = {
   text: "#111111",
+  black60: "rgba(0, 0, 0, 0.6)",
+  black40: "rgba(0, 0, 0, 0.4)",
   surface: "#FFFFFF",
   translucentSurface: "#FFFFFF80",
   highlight: "#F9DFC6",
