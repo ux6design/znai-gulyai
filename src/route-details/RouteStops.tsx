@@ -32,7 +32,8 @@ export function RouteStops({ stops }: { stops: readonly RouteStop[] }) {
     <View
       style={[
         detailStyles.block,
-        expanded ? [shadows.floating, styles.expandedBlock] : shadows.surface,
+        shadows.surface,
+        expanded && styles.expandedBlock,
       ]}
     >
       <Pressable
